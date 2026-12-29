@@ -6,12 +6,14 @@ using Vulcanova.Uonet.Api.Notes;
 namespace Vulcanova.Febe.Controllers.UnitApi;
 
 [Route("febe/05LO/api/mobile/note")]
-public class NotesController
+public class NotesController : Controller
 {
     [HttpGet("byPupil")]
     public ApiResponse<NotesPayload[]> GetNotesByPupil([FromQuery] GetNotesByPupilQuery query)
     {
-        return ApiResponseFactory.Ok(new[]
+        var date = DateTimeInfo.FromDateTime(Data.Common.BaseDate.AddDays(-2));
+
+        var notes = new[]
         {
             new NotesPayload
             {
@@ -24,14 +26,18 @@ public class NotesController
                 },
                 Content = "Reprezentowanie szkoły w COBOLowym hackathonie",
                 Creator = Data.Teachers.Tutor,
-                DateModify = DateTimeInfo.FromDateTime(new DateTime(2023, 7, 20)),
-                DateValid = DateTimeInfo.FromDateTime(new DateTime(2023, 7, 20)),
+                DateModify = date,
+                DateValid = date,
                 Id = 1,
                 IdPupil = 1,
                 Key = Guid.Parse("7ff5ad18-5e09-48ce-9703-3c179d479988"),
                 Points = null,
-                Positive = false
+                Positive = true
             }
-        }, ApiResponseFactory.EnvelopeTypeIEnumerable);
+        };
+
+        return ApiResponseFactory.Ok(
+            ApiResponseFactory.Paginate(notes, query.LastId, query.PageSize),
+            ApiResponseFactory.EnvelopeTypeIEnumerable);
     }
 }

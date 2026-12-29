@@ -1,0 +1,11 @@
+services:
+  febe:
+    build:
+      context: .
+      dockerfile: Vulcanova.Febe/Dockerfile
+    ports:
+      - "5263:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+    restart: unless-stopped

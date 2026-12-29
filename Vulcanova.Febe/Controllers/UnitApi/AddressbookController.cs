@@ -4,7 +4,7 @@ using Vulcanova.Uonet.Api.MessageBox;
 
 namespace Vulcanova.Febe.Controllers.UnitApi;
 
-[Route("febe/05LO/api/messagebox/addressbook")]
+[Route("febe/05LO/api/mobile/messagebox/addressbook")]
 public class AddressbookController : Controller
 {
     [HttpGet]

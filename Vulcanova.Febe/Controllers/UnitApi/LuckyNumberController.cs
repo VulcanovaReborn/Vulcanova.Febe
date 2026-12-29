@@ -5,14 +5,14 @@ using Vulcanova.Uonet.Api.LuckyNumber;
 namespace Vulcanova.Febe.Controllers.UnitApi;
 
 [Route("febe/05LO/api/mobile/school/lucky")]
-public class LuckyNumberController
+public class LuckyNumberController : Controller
 {
     [HttpGet]
     public ApiResponse<LuckyNumberPayload> GetLuckyNumber([FromQuery] GetLuckyNumberQuery query)
     {
         return ApiResponseFactory.Ok(new LuckyNumberPayload
         {
-            Day = query.Day,
+            Day = query.Day == default ? Data.Common.BaseDate : query.Day,
             Number = 11
         }, nameof(LuckyNumberPayload));
     }

@@ -7,6 +7,9 @@ namespace Vulcanova.Febe.Controllers;
 [Route("febe/api/mobile/register")]
 public class RegistrationController : Controller
 {
+    private static readonly Guid UnitSchoolTopic = Guid.Parse("76c2ab35-5a38-4c14-a970-709d2122645a");
+    private static readonly Guid ConstituentSchoolTopic = Guid.Parse("2a99b2a4-f1be-45a2-b628-460f95e9b498");
+
     [HttpPost("new")]
     public ApiResponse<RegisterClientResponse> RegisterClient()
     {
@@ -14,22 +17,25 @@ public class RegistrationController : Controller
             new RegisterClientResponse
             {
                 LoginId = 1234,
-                RestURL = $"https://{Request.Host}/febe/",
+                RestURL = $"{Request.Scheme}://{Request.Host}/febe",
                 UserLogin = "jan.kowalski@example.com",
                 UserName = "jan.kowalski@example.com"
-            }, "AccountPayload");
+            }, nameof(RegisterClientResponse));
     }
 
     [HttpGet("hebe")]
     [HttpGet("/febe/05LO/api/mobile/register/hebe")]
     public ApiResponse<AccountPayload[]> RegisterHebe()
     {
+        var schoolYear = Data.Common.GetCurrentSchoolYear();
+
         return ApiResponseFactory.Ok(
-            new []
+            new[]
             {
                 new AccountPayload
                 {
-                    Capabilities = new [] {
+                    Capabilities = new[]
+                    {
                         AccountCapabilities.AddressBookPupil,
                         AccountCapabilities.Meetings,
                         AccountCapabilities.Regular,
@@ -42,7 +48,7 @@ public class RegistrationController : Controller
                         Id = 1,
                         Name = "V Liceum Ogólnokształcące",
                         Patron = "Aplikacja Vulcanova",
-                        SchoolTopic = Guid.NewGuid(),
+                        SchoolTopic = ConstituentSchoolTopic,
                         Short = "05LO"
                     },
                     Constraints = new Constraints
@@ -51,7 +57,7 @@ public class RegistrationController : Controller
                         AbsenceHoursBefore = null
                     },
                     Context = "TBD",
-                    Educators = new []
+                    Educators = new[]
                     {
                         new Educator
                         {
@@ -59,7 +65,8 @@ public class RegistrationController : Controller
                             Initials = "TP",
                             LoginId = 2,
                             Name = "Tomasz",
-                            Roles = new []
+                            Surname = "Problem",
+                            Roles = new[]
                             {
                                 new Role
                                 {
@@ -82,16 +89,8 @@ public class RegistrationController : Controller
                     Journal = new Journal
                     {
                         Id = 1,
-                        YearEnd = new YearEnd
-                        {
-                            DateDisplay = "31.08.2022",
-                            Timestamp = 1661896800000
-                        },
-                        YearStart = new YearEnd
-                        {
-                            DateDisplay = "2021-09-01",
-                            Timestamp = 1630447200000
-                        },
+                        YearStart = ToYearEnd(schoolYear.YearStart),
+                        YearEnd = ToYearEnd(schoolYear.YearEnd),
                         PupilNumber = 33
                     },
                     Login = new Login
@@ -105,83 +104,29 @@ public class RegistrationController : Controller
                         Value = "jan.kowalski@example.com"
                     },
                     Partition = "febe-05LO",
-                    Periods = new []
+                    Periods = new[]
                     {
-                        new Period 
+                        new Period
                         {
                             Capabilities = Array.Empty<object>(),
-                            Current = true,
-                            End = new YearEnd 
-                            {
-                                DateDisplay = "23.01.2022",
-                                Timestamp = 1642892400000
-                            },
+                            Current = schoolYear.CurrentPeriodId == 1,
+                            End = ToYearEnd(schoolYear.FirstPeriodEnd),
                             Id = 1,
                             Last = false,
                             Level = 4,
                             Number = 1,
-                            Start = new YearEnd 
-                            {
-                                DateDisplay = "01.09.2021",
-                                Timestamp = 1630447200000
-                            }
+                            Start = ToYearEnd(schoolYear.YearStart)
                         },
-                        new Period 
+                        new Period
                         {
                             Capabilities = Array.Empty<object>(),
-                            Current = false,
-                            End = new YearEnd 
-                            {
-                                DateDisplay = "31.08.2022",
-                                Timestamp = 1661896800000
-                            },
+                            Current = schoolYear.CurrentPeriodId == 2,
+                            End = ToYearEnd(schoolYear.YearEnd),
                             Id = 2,
                             Last = true,
                             Level = 4,
                             Number = 2,
-                            Start = new YearEnd 
-                            {
-                                DateDisplay = "24.01.2022",
-                                Timestamp = 1642978800000
-                            }
-                        },
-                        new Period 
-                        {
-                            Capabilities = Array.Empty<object>(),
-                            Current = true,
-                            End = new YearEnd 
-                            {
-                                DateDisplay = "23.01.2022",
-                                Timestamp = 1642892400000
-                            },
-                            Id = 1,
-                            Last = false,
-                            Level = 4,
-                            Number = 1,
-                            Start = new YearEnd 
-                            {
-                                DateDisplay = "01.09.2021",
-                                Timestamp = 1630447200000
-                            }
-                        },
-                        new Period 
-                        {
-                            Capabilities = Array.Empty<object>(),
-                            Current = false,
-                            End = new YearEnd 
-                            {
-                                DateDisplay = "31.08.2022",
-                                Timestamp = 1661896800000
-                            },
-                            Id = 2,
-                            Last = true,
-                            Level = 4,
-                            Number = 2,
-                            Start = new YearEnd 
-                            {
-                                DateDisplay = "24.01.2022",
-                                Timestamp = 1642978800000
-                            }
+                            Start = ToYearEnd(schoolYear.SecondPeriodStart)
                         }
                     },
                     Policies = new Policies
@@ -205,7 +150,7 @@ public class RegistrationController : Controller
                     {
                         Address = "Kowalski Jan  - uczeń 4XD (05LO)",
                         AddressHash = "bac078ae39750c0cb888f602da03bbcec88880ae",
-                        Initials = "RP",
+                        Initials = "JK",
                         LoginId = 1234
                     },
                     State = 0,
@@ -217,12 +162,18 @@ public class RegistrationController : Controller
                         Id = 1,
                         Name = "V Liceum Ogólnokształcące",
                         Patron = "Aplikacja Vulcanova",
-                        RestUrl = new Uri($"https://{Request.Host}/febe/05LO/api"),
-                        SchoolTopic = Guid.NewGuid(),
+                        RestUrl = new Uri($"{Request.Scheme}://{Request.Host}/febe/05LO/api"),
+                        SchoolTopic = UnitSchoolTopic,
                         Short = "05LO",
                         Symbol = "05LO"
                     }
                 }
             }, ApiResponseFactory.EnvelopeTypeIEnumerable);
     }
+
+    private static YearEnd ToYearEnd(DateTime date) => new()
+    {
+        DateDisplay = date.ToString("dd.MM.yyyy"),
+        Timestamp = new DateTimeOffset(DateTime.SpecifyKind(date.Date, DateTimeKind.Utc)).ToUnixTimeMilliseconds()
+    };
 }
